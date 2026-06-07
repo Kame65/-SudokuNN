@@ -10,6 +10,7 @@ from common.gradient import numerical_gradient
 from collections import OrderedDict
 from common.layers import *
 from common.optimizers import *
+base_dir = os.path.dirname(os.path.abspath(__file__))
 
 def get_candidates(board, y, x):
 
@@ -110,8 +111,8 @@ def solve_board(network, board):
 if __name__ == "__main__":
 
     network = SudokuNN()
-
-    network.load_weights("sudoku_weights.npz")
+    weight_path = os.path.join(base_dir, "sudoku_weights.npz")
+    network.load_weights(weight_path)
 
     df = pd.read_csv("Dataset/test3.csv", header=None, dtype=str)#train: 10^6*4/5, tarin2: 10^4*4/5のデータ
     # problems = np.array([[int(c) for c in s] for s in df[0].values])

@@ -10,7 +10,7 @@ from common.gradient import numerical_gradient
 from collections import OrderedDict
 from common.layers import *
 from common.optimizers import * 
-
+base_dir = os.path.dirname(os.path.abspath(__file__))
 
 #inputsize = (N, 9, 9, 9)
 # ->(batchSize(1~9の数字について), channelSize, channelWidth, channelHeight)
@@ -155,7 +155,6 @@ def make_sample(str_x, str_t):
 #     return x_batch, t_batch
 
 def get_candidates(board, y, x):
-
     if board[y, x] != 0:
         return []
 
@@ -174,9 +173,7 @@ def get_candidates(board, y, x):
     used.update(
         board[by:by+3, bx:bx+3].flatten()
     )
-
     candidates = []
-
     for n in range(1, 10):
         if n not in used:
             candidates.append(n)
@@ -240,7 +237,8 @@ def make_batch(batch_x, batch_t):
 
 if __name__ == "__main__":
     network = SudokuNN()#networkの作成
-    network.load_weights("sudoku_weights.npz")
+    weight_path = os.path.join(base_dir, "sudoku_weights.npz")
+    network.load_weights(weight_path)
     optimizer = Adam(lr=0.0001)#Adm関数とlrの大きさで重みの修正を行う
     EPOTCH_SIZE = 5 # 同じデータを何回学習するか
     BATCH_SIZE = 32
@@ -255,8 +253,8 @@ if __name__ == "__main__":
     problems = problems.reshape(-1, 9, 9)#n*81 -> n * 9 * 9
     answers  = answers.reshape(-1, 9, 9) #n * 81 -> n * 9 * 9
     #先頭から5000この要素を取り出す
-    problems =  problems[50000:150000]
-    answers  =   answers[50000:150000]
+    problems =  problems[10000:15000]
+    answers  =   answers[10000:15000]
 
     #問題数
     data_size = len(problems)
@@ -309,8 +307,9 @@ if __name__ == "__main__":
         accs.append(acc)
 
         print("epoch:", epoch, "loss:", loss, "acc:", acc)
+    save_path = os.path.join(base_dir, "sudoku_weights2.npz")
     np.savez(
-    "sudoku_weights.npz",
+    save_path,
     W1=network.params['W1'],
     b1=network.params['b1'],
     W2=network.params['W2'],
@@ -318,6 +317,7 @@ if __name__ == "__main__":
     W3=network.params['W3'],
     b3=network.params['b3']
     )
+    
 
     print("weights saved")
 
